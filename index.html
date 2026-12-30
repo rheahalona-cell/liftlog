@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>LiftLog — 4-Day Strength &amp; Bone Health</title>
+  <meta name="description" content="Standalone offline-first 4-day workout tracker with previous weights, flexible sets, C6 & right-hip-safe exercise swaps, plate calculator, guided timers, and PR history." />
+  <meta name="theme-color" content="#0D1114" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LiftLog" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <rect x="2" y="10.7" width="20" height="2.6" rx="1.3" fill="#EEF2F4"/>
+          <rect x="5" y="5.5" width="2.8" height="13" rx="1.2" fill="#38B2AC"/>
+          <rect x="16.2" y="5.5" width="2.8" height="13" rx="1.2" fill="#38B2AC"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="brand-title">LiftLog</h1>
+        <span class="brand-sub">4-Day Upper/Lower</span>
+      </div>
+    </div>
+
+    <nav class="desktop-nav" aria-label="Primary navigation">
+      <button type="button" data-nav="workout" class="active">Workout</button>
+      <button type="button" data-nav="history">History &amp; PRs</button>
+      <button type="button" data-nav="timers">Timers</button>
+      <button type="button" data-nav="tools">Tools &amp; Data</button>
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" id="btn-open-plate-top" class="btn btn-secondary btn-sm" title="Barbell Plate Calculator">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>
+        </svg>
+        Plates
+      </button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <section id="view-workout" class="view active" aria-label="Active Workout"></section>
+    <section id="view-history" class="view" aria-label="Exercise History and PRs"></section>
+    <section id="view-timers" class="view" aria-label="Guided Timers"></section>
+    <section id="view-tools" class="view" aria-label="Tools, Library and Data"></section>
+  </main>
+
+  <div id="rest-bar" class="rest-bar hidden" role="status" aria-live="polite">
+    <div class="rest-info">
+      <span id="rest-time" class="rest-time">01:30</span>
+      <div>
+        <div class="rest-label" id="rest-label">Rest Timer</div>
+      </div>
+    </div>
+    <div class="rest-controls">
+      <button type="button" id="rest-minus" class="btn btn-secondary btn-sm">-15s</button>
+      <button type="button" id="rest-plus" class="btn btn-secondary btn-sm">+15s</button>
+      <button type="button" id="rest-toggle" class="btn btn-primary btn-sm">Pause</button>
+      <button type="button" id="rest-close" class="icon-btn" aria-label="Dismiss timer">&times;</button>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <button type="button" data-nav="workout" class="active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/>
+      </svg>
+      <span>Workout</span>
+    </button>
+    <button type="button" data-nav="history">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/>
+      </svg>
+      <span>History</span>
+    </button>
+    <button type="button" data-nav="timers">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>
+      </svg>
+      <span>Timers</span>
+    </button>
+    <button type="button" data-nav="tools">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+      </svg>
+      <span>Tools</span>
+    </button>
+  </nav>
+
+  <div id="modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="modal-title">Modal</h3>
+        <button type="button" id="modal-close" class="icon-btn bordered" aria-label="Close modal">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
