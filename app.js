@@ -391,14 +391,41 @@
     const weekOptions = ['Week 1', 'Week 2', 'Week 3', 'Week 4+', 'Week 5', 'Week 6', 'Week 7', 'Week 8', 'Week 9', 'Week 10', 'Week 11', 'Week 12']
       .map((w) => `<option value="${w}" ${state.activeWeek === w ? 'selected' : ''}>${w}</option>`).join('');
 
+    const savedExact = state.history.find((s) => s.dayId === day.id && s.date === state.activeDate);
+    const savedWeek = state.history.find((s) => s.dayId === day.id && s.week === state.activeWeek);
+    const savedMatch = savedExact || savedWeek;
+    let savedBanner = '';
+    if (savedMatch) {
+      let sSets = 0;
+      let sVol = 0;
+      for (const e of (savedMatch.entries || [])) {
+        for (const st of (e.sets || [])) {
+          if (st.tag !== 'warmup') sSets++;
+          sVol += setVolume(st, e.unit);
+        }
+      }
+      savedBanner = `
+        <div class="done-banner">
+          <div class="done-banner-text">
+            <strong>✓ Already logged (${esc(savedMatch.date)})</strong> · ${sSets} working sets · ${sVol.toLocaleString()} lb
+            <div class="done-banner-sub">This screen is a blank sheet for your next workout. Tap History to view your saved log.</div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-view-saved-history">View Log</button>
+        </div>
+      `;
+    }
+
     let html = `
       <div class="day-strip" role="tablist" aria-label="Select workout day">
-        ${state.days.map((d, idx) => `
-          <button type="button" class="day-pill ${d.id === day.id ? 'active' : ''}" data-select-day="${d.id}">
-            <span class="d-num">Day ${idx + 1}</span>
-            <span class="d-name">${esc(d.short)}</span>
-          </button>
-        `).join('')}
+        ${state.days.map((d, idx) => {
+          const doneThisWeek = state.history.some((s) => s.dayId === d.id && s.week === state.activeWeek);
+          return `
+            <button type="button" class="day-pill ${d.id === day.id ? 'active' : ''}" data-select-day="${d.id}">
+              <span class="d-num">Day ${idx + 1}${doneThisWeek ? '<span class="d-done" title="Logged this week">✓</span>' : ''}</span>
+              <span class="d-name">${esc(d.short)}</span>
+            </button>
+          `;
+        }).join('')}
       </div>
 
       <div class="session-bar">
@@ -412,11 +439,12 @@
             <select id="workout-week" aria-label="Training week">${weekOptions}</select>
           </div>
         </div>
+        ${savedBanner}
         <div class="session-sub" style="color: var(--warm);">Ramp guide: ${esc(rampText)}</div>
         <div class="session-stats">
-          <span>Logged today: <strong class="tabular">${workingSetsDone}</strong> working sets · <strong class="tabular">${totalVol.toLocaleString()} lb</strong> volume</span>
+          <span>Checked off now: <strong class="tabular">${workingSetsDone}</strong> working sets · <strong class="tabular">${totalVol.toLocaleString()} lb</strong> volume</span>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-secondary btn-sm" id="btn-add-ex-today">+ Add Lift</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-add-ex-today">+ Add Extra Lift</button>
             <button type="button" class="btn btn-primary btn-sm" id="btn-finish-workout">Finish &amp; Save</button>
           </div>
         </div>
@@ -580,12 +608,20 @@
     document.getElementById('workout-date').addEventListener('change', (e) => {
       state.activeDate = e.target.value;
       saveState();
+      renderWorkout();
     });
     document.getElementById('workout-week').addEventListener('change', (e) => {
       state.activeWeek = e.target.value;
       saveState();
       renderWorkout();
     });
+    const viewSavedBtn = document.getElementById('btn-view-saved-history');
+    if (viewSavedBtn) {
+      viewSavedBtn.addEventListener('click', () => {
+        state.historyTab = 'sessions';
+        setView('history');
+      });
+    }
     document.getElementById('btn-add-ex-today').addEventListener('click', () => openAddExerciseModal(day.id));
     document.getElementById('btn-finish-workout').addEventListener('click', () => finishWorkout(day.id));
 
